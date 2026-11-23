@@ -1,9 +1,12 @@
 const std = @import("std");
 const Io = std.Io;
 
+const sdl3 = @import("sdl3");
 const zig__sdl3_playground = @import("zig__sdl3_playground");
 
 pub fn main(init: std.process.Init) !void {
+    // Referenced so the zig-sdl3 import is type-checked and linked.
+    _ = sdl3;
     // Prints to stderr, unbuffered, ignoring potential errors.
     std.debug.print("All your {s} are belong to us.\n", .{"codebase"});
 
