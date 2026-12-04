@@ -1,0 +1,1 @@
+zig fetch --save https://codeberg.org/7Games/zig-sdl3
