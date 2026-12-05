@@ -8,15 +8,64 @@ build-*/
 docgen_tmp/
 .zbscanhelper.zig
 
+# IDE and editor state
+.idea/
+*.iml
+.vscode/
+*.sublime-*
+*.swp
+*.swo
+
 # OS junk
 .DS_Store
 Thumbs.db
 desktop.ini
+Desktop.ini
 
 # Agent tooling
 .crush/
 .playwright-mcp/
+local-metadata.md
+RELEASE_SUMMARY.md
 
 # Python helpers under scripts/
 __pycache__/
 *.py[cod]
+
+# Generic build and output folders
+dist/
+target/
+bin/
+out/
+
+# Test and coverage output
+coverage.*
+coverage/
+.test-results/
+*.test.log
+
+# Scratch files and logs
+*.tmp
+*.bak
+*.log
+temp/
+tmp/
+
+# Dependency trees for other ecosystems
+node_modules/
+venv/
+.venv/
+vendor/
+
+# Local environment files and key material
+.env*
+*.pem
+*.key
+
+# Local databases
+*.db
+*.db-wal
+*.db-shm
+
+# JetBrains HTTP client private environment
+**/http-client.private.env.json
