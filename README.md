@@ -1,11 +1,29 @@
-# zig--sdl-wayland-multitouch
+# zig-sdl3-on-wayland-multitouch
 
-SDL3 in Zig: a capability probe and a touch-driven cube demo, checking what SDL3
-and the [zig-sdl3](https://codeberg.org/7Games/zig-sdl3) bindings expose, and what
-this machine's session actually delivers for Wayland, touch, and multitouch.
+Zig plus SDL3 on Wayland, with the multitouch path measured rather than assumed.
+The live repository is <https://gitlab.com/lyoneel/zig-sdl3-on-wayland-multitouch>.
 
-The cube demo is the hands-on test: one finger rotates it, two fingers twist and
-zoom it, and every contact gets a ring drawn where it lands.
+## Why this exists
+
+To test Zig plus SDL3 on Linux under Wayland using multitouch, and settle it by
+running the code instead of reading documentation:
+
+1. Does SDL3 actually reach Wayland on this machine?
+2. Does touch input reach the application?
+3. Do several fingers arrive at once, and can a gesture be built from them?
+
+Nothing here is a framework or a starting point for a game. It is the shortest
+thing that answers those three questions, and a demo you can put your fingers
+on.
+
+## What is in here
+
+Two programs over the [zig-sdl3](https://codeberg.org/7Games/zig-sdl3) bindings:
+`sdl3-probe`, which reports what SDL3 exposes and what the session delivers for
+Wayland, touch, and multitouch; and `sdl3-cube`, the hands-on test, where one
+finger rotates a cube, two fingers twist and zoom it, and every contact gets a
+ring drawn where it lands. A uinput harness fakes a touchscreen for the cases
+where the compositor refuses to map one.
 
 ## Stack
 
@@ -77,10 +95,9 @@ compositor's window-move shortcut before touching, since rings only appear for
 contacts that land inside the window. The cube maths itself is unit tested:
 ring geometry, projection, and a quarter-turn yaw that maps the cube onto itself.
 
-
 ## Findings on this host
 
-the test host: a Linux desktop running KDE Plasma on Wayland (`wayland-1`), a
+The test host: a Linux desktop running KDE Plasma on Wayland (`wayland-1`), a
 discrete GPU, several displays, no seat-mapped touchscreen of its own.
 
 | Question | Answer | Evidence |
@@ -91,8 +108,8 @@ discrete GPU, several displays, no seat-mapped touchscreen of its own.
 | Wayland live finger events on this host | not reachable from the harness | KWin never bound the hotplugged uinput touchscreen to a seat the probe could see, so the Wayland capture run saw 0 finger events; SDL's own Wayland touch implementation is complete in source (`touch_handler_down`, `_up`, `_motion`, `_frame`, `_cancel`, `_shape`, `_orientation` in `SDL_waylandevents.c`), so the gap is the compositor mapping the device, not SDL |
 
 Two real touchscreens are attached to the box, each tagged
-`ID_INPUT_TOUCHSCREEN=1` by `udevadm`. SDL's `evdev`
-backend enumerates them as direct touch devices. Touching one of them while
+`ID_INPUT_TOUCHSCREEN=1` by `udevadm`. SDL's `evdev` backend enumerates them as
+direct touch devices. Touching one of them while
 `make capture` runs is the remaining end-to-end Wayland check, since KWin owns
 those devices and a harness cannot inject through them.
 
