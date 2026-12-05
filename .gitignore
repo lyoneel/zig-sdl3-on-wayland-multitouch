@@ -1,4 +1,4 @@
-
+# Zig build output and dependency caches
 zig-cache/
 .zig-cache/
 zig-pkg/
@@ -7,3 +7,16 @@ build/
 build-*/
 docgen_tmp/
 .zbscanhelper.zig
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Agent tooling
+.crush/
+.playwright-mcp/
+
+# Python helpers under scripts/
+__pycache__/
+*.py[cod]
