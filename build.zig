@@ -23,6 +23,10 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
 
+    // The bindings compile SDL from source by default. `zig build -fsys=sdl`
+    // switches to the distro libSDL3, which builds in seconds rather than
+    // minutes; the sdl3 module carries its own link instructions either way.
+
     // It's also possible to define more custom flags to toggle optional features
     // of this build script using `b.option()`. All defined flags (including
     // target and optimize options) will be listed when running `zig build --help`
@@ -35,7 +39,7 @@ pub fn build(b: *std.Build) void {
     // to our consumers. We must give it a name because a Zig package can expose
     // multiple modules and consumers will need to be able to specify which
     // module they want to access.
-    const mod = b.addModule("zig__sdl3_playground", .{
+    const mod = b.addModule("zig__sdl_wayland_multitouch", .{
         // The root source file is the "entry point" of this module. Users of
         // this module will only be able to access public declarations contained
         // in this file, which means that if you have declarations that you
@@ -65,7 +69,7 @@ pub fn build(b: *std.Build) void {
     // If neither case applies to you, feel free to delete the declaration you
     // don't need and to put everything under a single module.
     const exe = b.addExecutable(.{
-        .name = "zig__sdl3_playground",
+        .name = "sdl3-probe",
         .root_module = b.createModule(.{
             // b.createModule defines a new module just like b.addModule but,
             // unlike b.addModule, it does not expose the module to consumers of
@@ -80,12 +84,6 @@ pub fn build(b: *std.Build) void {
             // List of modules available for import in source files part of the
             // root module.
             .imports = &.{
-                // Here "zig__sdl3_playground" is the name you will use in your source code to
-                // import this module (e.g. `@import("zig__sdl3_playground")`). The name is
-                // repeated because you are allowed to rename your imports, which
-                // can be extremely useful in case of collisions (which can happen
-                // importing modules from different packages).
-                .{ .name = "zig__sdl3_playground", .module = mod },
                 .{ .name = "sdl3", .module = sdl3.module("sdl3") },
             },
         }),
@@ -121,6 +119,28 @@ pub fn build(b: *std.Build) void {
     // command itself, like this: `zig build run -- arg1 arg2 etc`
     run_cmd.addPassthruArgs();
 
+    // The touch cube demo is a second executable over the same bindings: one
+    // finger rotates the cube, two fingers twist and zoom it, and every contact
+    // gets a ring drawn where it lands.
+    const cube = b.addExecutable(.{
+        .name = "sdl3-cube",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/cube_main.zig"),
+            .target = target,
+            .optimize = optimize,
+            .imports = &.{
+                .{ .name = "sdl3", .module = sdl3.module("sdl3") },
+            },
+        }),
+    });
+    b.installArtifact(cube);
+
+    const cube_step = b.step("cube", "Run the touch cube demo");
+    const cube_cmd = b.addRunArtifact(cube);
+    cube_step.dependOn(&cube_cmd.step);
+    cube_cmd.step.dependOn(b.getInstallStep());
+    cube_cmd.addPassthruArgs();
+
     // Creates an executable that will run `test` blocks from the provided module.
     // Here `mod` needs to define a target, which is why earlier we made sure to
     // set the releative field.
@@ -141,12 +161,20 @@ pub fn build(b: *std.Build) void {
     // A run step that will run the second test executable.
     const run_exe_tests = b.addRunArtifact(exe_tests);
 
+    // The cube's gesture mapping is plain logic over event payloads, so these
+    // tests need no window, display, or touchscreen.
+    const cube_tests = b.addTest(.{
+        .root_module = cube.root_module,
+    });
+    const run_cube_tests = b.addRunArtifact(cube_tests);
+
     // A top level step for running all tests. dependOn can be called multiple
     // times and since the two run steps do not depend on one another, this will
     // make the two of them run in parallel.
     const test_step = b.step("test", "Run tests");
     test_step.dependOn(&run_mod_tests.step);
     test_step.dependOn(&run_exe_tests.step);
+    test_step.dependOn(&run_cube_tests.step);
 
     // Just like flags, top level steps are also listed in the `--help` menu.
     //
