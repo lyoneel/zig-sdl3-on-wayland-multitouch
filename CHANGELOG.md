@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format groups
 changes by conventional commit type; the project follows semantic versioning, and
 `0.x` releases make no stability promise yet.
 
+## Unreleased
+
+### Documentation
+
+- Name the follow-up project in the README and link it in both directions:
+  [zig-sdl-ecs](https://gitlab.com/lyoneel/zig-sdl-ecs) is the ECS rebuild of the
+  cube demo in this repository, and its own README now credits this experiment as
+  the measurement that came first
+
 ## 0.1.0 - 2026-12-05
 
 First public release: the probe, the cube demo, the harness, and the measured

@@ -16,6 +16,10 @@ Nothing here is a framework or a starting point for a game. It is the shortest
 thing that answers those three questions, and a demo you can put your fingers
 on.
 
+The follow-up is [zig-sdl-ecs](https://gitlab.com/lyoneel/zig-sdl-ecs), which
+takes these measurements as settled and rebuilds the touch cube so that an
+`mr_ecs` world is the only place simulation state lives.
+
 ## What is in here
 
 Two programs over the [zig-sdl3](https://codeberg.org/7Games/zig-sdl3) bindings:
@@ -139,6 +143,17 @@ those devices and a harness cannot inject through them.
 
 With `--driver evdev` SDL prints `Failed to get evdev touchscreen name` for
 devices it cannot name. It is harmless; filter it out when reading a capture.
+
+## Follow-up work
+
+[zig-sdl-ecs](https://gitlab.com/lyoneel/zig-sdl-ecs) is the iteration of the
+cube demo in this repository. It drops the probe, keeps the gesture rules that
+this experiment settled (one finger rotates, the two lowest ids twist and zoom,
+a third contact is drawn and counted only, SDL's own pinch events are ignored in
+favour of maths over two contacts), and moves every piece of simulation state
+into an [`mr_ecs`](https://codeberg.org/Games-by-Mason/mr_ecs) world, which is
+what the cube state machine in `src/touchcube.zig` stops short of being. The
+probe, the uinput harness, and the measured Wayland findings stay here.
 
 ## Timing note for the evdev harness
 
